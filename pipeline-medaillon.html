@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline Médaillon Sinistres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: fiche technique d'ingénieur, précise et calme
+   IDEA: un datasheet de pipeline, chaque couche a sa matière (bronze, argent, or)
+   PICTURE: le lineage cliquable des tables, des sources jusqu'à Power BI
+   COLOUR and TYPE: bandeau cobalt, fond blanc, trois métaux pour les couches ; Space Grotesk + Inter + JetBrains Mono
+   LAYOUT: bandeau titre, lineage pleine largeur, une fiche par couche, KPI Gold, orchestration */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#e8ecf8);--mute:light-dark(#4a5470,#9aa5c4);
+--cobalt:light-dark(#1240e0,#5b7dff);--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf3,#26304f);
+--bronze:light-dark(#9a5a24,#d9934f);--silver:light-dark(#5f6c79,#b4c0cc);--gold:light-dark(#a87d0e,#e8bd45);
+--codebg:light-dark(#0f1630,#060914);--codeink:#dfe6ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+.sample{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#0f1f45;color:#fff;padding-block:clamp(20px,2.6vw,32px)}
+.top .wrap{display:grid;gap:10px}
+.top h1{font-size:clamp(28px,3.6vw,40px);font-weight:700}
+.top p{margin:0;max-width:68ch;color:#dfe6ff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chips span{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:3px 12px;font-size:14px}
+.by{font-size:14px;color:#c8d3ff}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <h1>Pipeline médaillon des sinistres auto</h1>
+    <div class="chips"><span>Azure Databricks</span><span>PySpark</span><span>Delta Lake</span><span>Auto Loader</span><span>Workflows</span><span>Power BI</span></div>
+    <p class="by">Projet de démonstration de Virgile Gasnier, Data Engineer. Données d'exemple d'assurance. <a href="rapport-sinistres.html" style="color:#9cc9ff">Voir le rapport Power BI alimenté par ce pipeline</a></p>
+  </div>
+</header>
+
+<style>
+.lin h2{font-size:clamp(26px,3vw,34px)}
+.lead{color:var(--mute);max-width:70ch;margin:10px 0 22px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}
+.col h3{font-size:15px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.col h3 i{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block}
+.col{--c:var(--cobalt);position:relative}
+.col:not(:last-child)::after{content:"→";position:absolute;right:-18px;top:2px;color:var(--mute);font-size:18px}
+.node{display:block;width:100%;text-align:left;margin-bottom:10px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;background:var(--bg);color:var(--ink);font:500 14px/1.3 "JetBrains Mono",ui-monospace,monospace;cursor:pointer;transition:opacity .2s,background .2s}
+.node small{display:block;font:400 12px/1.35 Inter,sans-serif;color:var(--mute);margin-top:3px}
+.node:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.flow.on .node{opacity:.28}.flow.on .node.up,.flow.on .node.down,.flow.on .node.sel{opacity:1}
+.node.sel{background:var(--zone);box-shadow:0 0 0 2px var(--c)}
+.node.up{background:var(--zone)}.node.down{background:var(--zone)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:14px;color:var(--mute)}
+#info{margin-top:14px;padding:12px 14px;border-radius:6px;background:var(--zone);font-size:15px;min-height:48px}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.col:not(:last-child)::after{content:"↓";right:auto;left:8px;top:auto;bottom:-20px}.col{padding-bottom:10px}}
+</style>
+<section class="band lin">
+  <div class="wrap">
+    <h2>Lineage des tables</h2>
+    <p class="lead">Cliquez sur une table pour voir d'où viennent ses données et ce qu'elle alimente. Chaque couche a une seule responsabilité : Bronze garde le brut, Silver rend la donnée fiable, Gold la rend utile au métier.</p>
+    <div class="flow" id="flow"></div>
+    <div id="info">Sélectionnez une table, par exemple <b>gold.kpi_portefeuille</b>, pour suivre son lineage complet.</div>
+    <div class="legend"><span>Fond coloré : tables en amont et en aval</span><span>Tables grisées : sans lien avec la sélection</span></div>
+  </div>
+</section>
+
+<style>
+.layers{background:var(--zone)}
+.layer{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);padding:28px 0;border-top:1px solid var(--line)}
+.layer:first-of-type{border-top:0;padding-top:0}
+.tag{display:inline-block;font:600 13px/1 Inter,sans-serif;color:#fff;background:var(--c);padding:6px 10px;border-radius:4px;margin-bottom:10px}
+.layer h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:10px}
+.layer ul{margin:12px 0 0;padding-left:18px}.layer li{margin-bottom:6px}
+.code{position:relative}
+.code pre{margin:0;background:var(--codebg);color:var(--codeink);border-radius:8px;padding:18px 16px;font-size:13.5px;line-height:1.55;border-top:4px solid var(--c)}
+.code .k{color:#8fb0ff}.code .s{color:#a8e6a3}.code .c{color:#7f8bb0}
+.copy{position:absolute;top:10px;right:10px;min-height:36px;padding:6px 12px;border-radius:6px;border:1px solid #3a4670;background:#1b2448;color:#dfe6ff;font:500 13px Inter,sans-serif;cursor:pointer}
+.copy:focus-visible{outline:3px solid #8fb0ff}
+@media(max-width:860px){.layer{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band layers">
+  <div class="wrap">
+
+  <article class="layer" style="--c:var(--bronze)">
+    <div>
+      <span class="tag">Bronze</span>
+      <h3>Ingérer tout, ne rien perdre</h3>
+      <p>Les exports déposés dans Azure Storage (ADLS) sont chargés au fil de l'eau avec Auto Loader, dans leur format d'origine.</p>
+      <ul>
+        <li>Chargement incrémental : seuls les nouveaux fichiers sont lus</li>
+        <li>Colonnes techniques : date d'ingestion et fichier source</li>
+        <li>Évolution de schéma gérée, colonnes inconnues conservées</li>
+        <li>Historique brut rejouable en cas d'erreur en aval</li>
+      </ul>
+    </div>
+    <div class="code"><button class="copy" type="button">Copier</button><pre><code><span class="c"># Bronze : ingestion incrémentale des sinistres (JSON)</span>
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+
+src = <span class="s">"abfss://landing@assurdemo.dfs.core.windows.net/sinistres/"</span>
+
+(spark.readStream.format(<span class="s">"cloudFiles"</span>)
+   .option(<span class="s">"cloudFiles.format"</span>, <span class="s">"json"</span>)
+   .option(<span class="s">"cloudFiles.schemaLocation"</span>, <span class="s">"/chk/sinistres/schema"</span>)
+   .load(src)
+   .withColumn(<span class="s">"_ingest_ts"</span>, F.current_timestamp())
+   .withColumn(<span class="s">"_source_file"</span>, F.col(<span class="s">"_metadata.file_path"</span>))
+   .writeStream
+   .option(<span class="s">"checkpointLocation"</span>, <span class="s">"/chk/sinistres/bronze"</span>)
+   .trigger(availableNow=<span class="k">True</span>)
+   .toTable(<span class="s">"assur.bronze.sinistres_raw"</span>))</code></pre></div>
+  </article>
+
+  <article class="layer" style="--c:var(--silver)">
+    <div>
+      <span class="tag">Silver</span>
+      <h3>Nettoyer, contrôler, historiser</h3>
+      <p>La donnée devient fiable : types corrigés, doublons supprimés, règles de qualité appliquées, contrats historisés.</p>
+      <ul>
+        <li>Dédoublonnage sur l'identifiant de sinistre, dernière version gardée</li>
+        <li>Contrôles : montant positif, date de survenance avant la déclaration, contrat existant</li>
+        <li>Lignes en échec isolées dans une table de quarantaine</li>
+        <li>Contrats historisés en SCD de type 2 avec un MERGE Delta</li>
+      </ul>
+    </div>
+    <div class="code"><button class="copy" type="button">Copier</button><pre><code><span class="c"># Silver : nettoyage et contrôles qualité</span>
+<span class="k">from</span> pyspark.sql.window <span class="k">import</span> Window
+
+w = Window.partitionBy(<span class="s">"id_sinistre"</span>).orderBy(F.desc(<span class="s">"_ingest_ts"</span>))
+df = (spark.read.table(<span class="s">"assur.bronze.sinistres_raw"</span>)
+   .withColumn(<span class="s">"rn"</span>, F.row_number().over(w)).filter(<span class="s">"rn = 1"</span>)
+   .withColumn(<span class="s">"montant"</span>, F.col(<span class="s">"montant"</span>).cast(<span class="s">"decimal(12,2)"</span>))
+   .withColumn(<span class="s">"date_survenance"</span>, F.to_date(<span class="s">"date_survenance"</span>)))
+
+ok = (F.col(<span class="s">"montant"</span>) &gt;= 0) &amp; (F.col(<span class="s">"date_survenance"</span>) &lt;= F.col(<span class="s">"date_declaration"</span>))
+df.filter(ok).drop(<span class="s">"rn"</span>).write.mode(<span class="s">"overwrite"</span>).saveAsTable(<span class="s">"assur.silver.sinistres"</span>)
+df.filter(~ok).write.mode(<span class="s">"append"</span>).saveAsTable(<span class="s">"assur.silver.sinistres_quarantaine"</span>)
+
+<span class="c"># Contrats : SCD2 (on clôture l'ancienne version, puis on insère la nouvelle)</span>
+spark.sql(<span class="s">"""
+MERGE INTO assur.silver.polices_scd2 t
+USING maj s ON t.id_police = s.id_police AND t.is_current
+WHEN MATCHED AND t.hash_attr &lt;&gt; s.hash_attr
+  THEN UPDATE SET t.is_current = false, t.date_fin = s.date_effet
+"""</span>)</code></pre></div>
+  </article>
+
+  <article class="layer" style="--c:var(--gold)">
+    <div>
+      <span class="tag">Gold</span>
+      <h3>Modéliser pour le métier</h3>
+      <p>Un modèle en étoile et des agrégats directement lisibles par les équipes Actuariat, Indemnisation et Finance dans Power BI.</p>
+      <ul>
+        <li>Table de faits des sinistres reliée à la version du contrat en vigueur au jour du sinistre</li>
+        <li>Ratio sinistres / primes (S/P), fréquence, coût moyen, délai de règlement</li>
+        <li>Données personnelles masquées, droits d'accès par couche dans Unity Catalog</li>
+      </ul>
+    </div>
+    <div class="code"><button class="copy" type="button">Copier</button><pre><code><span class="c"># Gold : indicateurs de portefeuille par formule</span>
+kpi = spark.sql(<span class="s">"""
+SELECT c.formule,
+       COUNT(DISTINCT c.id_police)                    AS nb_contrats,
+       COUNT(f.id_sinistre)                           AS nb_sinistres,
+       SUM(c.prime_acquise)                           AS primes,
+       SUM(f.charge)                                  AS charge_sinistres,
+       SUM(f.charge) / SUM(c.prime_acquise)           AS ratio_s_p,
+       COUNT(f.id_sinistre) / COUNT(DISTINCT c.id_police) AS frequence,
+       SUM(f.charge) / COUNT(f.id_sinistre)           AS cout_moyen
+FROM assur.gold.dim_contrat c
+LEFT JOIN assur.gold.fact_sinistres f
+  ON f.sk_contrat = c.sk_contrat
+GROUP BY c.formule
+"""</span>)
+kpi.write.mode(<span class="s">"overwrite"</span>).saveAsTable(<span class="s">"assur.gold.kpi_portefeuille"</span>)</code></pre></div>
+  </article>
+
+  </div>
+</section>
+
+<style>
+.kpis h2{font-size:clamp(26px,3vw,34px)}
+.tbl{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font:600 13px Inter,sans-serif;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar span{display:inline-block;height:10px;border-radius:3px;background:var(--gold);width:var(--w)}
+.note{margin-top:14px;max-width:70ch;color:var(--mute);font-size:15px}
+</style>
+<section class="band kpis">
+  <div class="wrap">
+    <h2>Ce que la couche Gold met à disposition</h2>
+    <div class="scroll">
+      <table class="tbl">
+        <thead><tr><th>Formule</th><th>Contrats</th><th>Sinistres</th><th>Fréquence</th><th>Primes</th><th>Charge</th><th>Coût moyen</th><th>Ratio S/P</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="sample">Données d'exemple d'assurance, exercice 2025.</p>
+    <p class="note">Le ratio S/P compare la charge des sinistres aux primes acquises : au-dessus de 100 %, la formule perd de l'argent avant même les frais de gestion.</p>
+  </div>
+</section>
+
+<style>
+.ops{background:var(--zone)}
+.ops h2{font-size:clamp(26px,3vw,34px)}
+.dag{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 26px}
+.step{padding:10px 14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--c);font:500 14px "JetBrains Mono",monospace}
+.arr{color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.grid3 h3{font-size:18px;margin-bottom:6px}.grid3 p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:760px){.grid3{grid-template-columns:minmax(0,1fr)}}
+footer{padding:22px max(5vw,16px);font-size:14px;color:var(--mute);text-align:center}
+</style>
+<section class="band ops">
+  <div class="wrap">
+    <h2>Orchestration, qualité et mise en production</h2>
+    <div class="dag">
+      <span class="step" style="--c:var(--bronze)">ingest_bronze</span><span class="arr">→</span>
+      <span class="step" style="--c:var(--silver)">clean_silver</span><span class="arr">→</span>
+      <span class="step" style="--c:var(--silver)">scd2_polices</span><span class="arr">→</span>
+      <span class="step" style="--c:var(--gold)">build_gold</span><span class="arr">→</span>
+      <span class="step" style="--c:var(--cobalt)">refresh_powerbi</span>
+    </div>
+    <div class="grid3">
+      <div><h3>Orchestration</h3><p>Un job Databricks Workflows chaque jour à 6 h, tâches dépendantes, relance automatique en cas d'échec et alerte par e-mail.</p></div>
+      <div><h3>Qualité et observabilité</h3><p>Volumes comparés entre couches, taux de quarantaine suivi dans le temps, alerte si plus de 1 % des sinistres sont rejetés.</p></div>
+      <div><h3>CI/CD et gouvernance</h3><p>Code versionné dans Git, tests unitaires PySpark avant déploiement, droits par schéma et masquage des données personnelles.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>Virgile Gasnier · Data Engineer Databricks · linkedin.com/in/virgilegasnier</footer>
+
+<script>
+{
+const C={src:"var(--cobalt)",bronze:"var(--bronze)",silver:"var(--silver)",gold:"var(--gold)",bi:"var(--cobalt)"};
+const cols=[
+ ["src","Sources",[["polices.csv","Export ERP des contrats"],["sinistres.json","Déclarations du portail client"],["paiements.parquet","Règlements de l'outil d'indemnisation"]]],
+ ["bronze","Bronze",[["bronze.polices_raw","Brut, historisé"],["bronze.sinistres_raw","Brut, historisé"],["bronze.paiements_raw","Brut, historisé"]]],
+ ["silver","Silver",[["silver.polices_scd2","Contrats historisés (SCD2)"],["silver.sinistres","Dédoublonnés, contrôlés"],["silver.paiements","Typés, rapprochés"]]],
+ ["gold","Gold",[["gold.dim_contrat","Dimension contrat"],["gold.fact_sinistres","Faits : charge par sinistre"],["gold.kpi_portefeuille","S/P, fréquence, coût moyen"]]],
+ ["bi","Power BI",[["Rapport Actuariat","Suivi du S/P par formule"],["Rapport Indemnisation","Délais et coûts de règlement"]]]
+];
+const E=[["polices.csv","bronze.polices_raw"],["sinistres.json","bronze.sinistres_raw"],["paiements.parquet","bronze.paiements_raw"],
+ ["bronze.polices_raw","silver.polices_scd2"],["bronze.sinistres_raw","silver.sinistres"],["bronze.paiements_raw","silver.paiements"],
+ ["silver.polices_scd2","gold.dim_contrat"],["silver.sinistres","gold.fact_sinistres"],["silver.paiements","gold.fact_sinistres"],["silver.polices_scd2","gold.fact_sinistres"],
+ ["gold.dim_contrat","gold.kpi_portefeuille"],["gold.fact_sinistres","gold.kpi_portefeuille"],
+ ["gold.kpi_portefeuille","Rapport Actuariat"],["gold.fact_sinistres","Rapport Indemnisation"],["gold.dim_contrat","Rapport Indemnisation"]];
+const flow=document.getElementById("flow"),info=document.getElementById("info");
+flow.innerHTML=cols.map(([k,t,ns])=>`<div class="col" style="--c:${C[k]}"><h3><i></i>${t}</h3>${ns.map(([n,d])=>`<button class="node" type="button" data-n="${n}">${n}<small>${d}</small></button>`).join("")}</div>`).join("");
+const walk=(start,dir)=>{const seen=new Set(),st=[start];while(st.length){const x=st.pop();for(const [a,b] of E){const [from,to]=dir?[a,b]:[b,a];if(from===x&&!seen.has(to)){seen.add(to);st.push(to)}}}return seen};
+flow.addEventListener("click",e=>{
+ const b=e.target.closest(".node");if(!b)return;const n=b.dataset.n;
+ const sel=flow.querySelector(".node.sel");
+ flow.querySelectorAll(".node").forEach(x=>x.classList.remove("sel","up","down"));
+ if(sel===b){flow.classList.remove("on");info.textContent="Sélectionnez une table pour suivre son lineage complet.";return}
+ const up=walk(n,false),down=walk(n,true);
+ flow.querySelectorAll(".node").forEach(x=>{const m=x.dataset.n;if(m===n)x.classList.add("sel");else if(up.has(m))x.classList.add("up");else if(down.has(m))x.classList.add("down")});
+ flow.classList.add("on");
+ info.innerHTML=`<b>${n}</b> dépend de ${up.size} élément(s) en amont et alimente ${down.size} élément(s) en aval.`+(up.size?` Amont : ${[...up].join(", ")}.`:"")+(down.size?` Aval : ${[...down].join(", ")}.`:"");
+});
+const R=[["Tiers",18400,1840,4200000,2900000],["Intermédiaire",14200,1988,5100000,3400000],["Tous risques",15600,2808,7800000,6100000]];
+const eur=v=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(v)+" €";
+const meur=v=>new Intl.NumberFormat("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1}).format(v/1e6)+" M€";
+const pct=v=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(v*100)+" %";
+document.getElementById("rows").innerHTML=R.map(([f,c,s,p,ch])=>`<tr><td>${f}</td><td>${c.toLocaleString("fr-FR")}</td><td>${s.toLocaleString("fr-FR")}</td><td>${pct(s/c)}</td><td>${meur(p)}</td><td>${meur(ch)}</td><td>${eur(ch/s)}</td><td><div class="bar"><span style="--w:${Math.round(ch/p*90)}px"></span>${pct(ch/p)}</div></td></tr>`).join("");
+document.querySelectorAll(".copy").forEach(btn=>btn.addEventListener("click",()=>{
+ const t=btn.nextElementSibling.innerText;
+ navigator.clipboard.writeText(t).then(()=>{btn.textContent="Copié";setTimeout(()=>btn.textContent="Copier",1600)}).catch(()=>{const r=document.createRange();r.selectNodeContents(btn.nextElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent="Texte sélectionné"});
+}));
+}
+</script>
+</body>
+</html>

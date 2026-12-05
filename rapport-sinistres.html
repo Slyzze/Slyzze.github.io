@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapport Sinistres Auto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: rapport BI de pilotage, sobre et dense
+   IDEA: un canevas de rapport Power BI, visuels blancs posés sur un fond gris, segments à gauche
+   PICTURE: la courbe de la charge mensuelle N contre N-1, avec les cartes KPI au-dessus
+   COLOUR and TYPE: un seul thème clair assumé, bleu de rapport, marine, orange d'alerte ; Inter partout
+   LAYOUT: barre de titre, volet de segments, grille de visuels, note de source */
+:root{color-scheme:light;--canvas:#eceff3;--tile:#ffffff;--ink:#1d2433;--mute:#5d6678;--line:#dfe3ea;
+--blue:#118dff;--navy:#12239e;--orange:#e66c37;--purple:#6b007b;--pink:#e044a7;--teal:#1aab9b;--bar:#252b3b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,select{font:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--bar);color:#fff;padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.top h1{margin:0;font-size:18px;font-weight:600}
+.top span{font-size:13px;color:#b9c1d6}
+.top a{margin-left:auto;color:#9cc9ff;font-size:13px}
+</style>
+<header class="top">
+  <h1>Rapport Sinistres Auto</h1>
+  <span>Vue d'ensemble · Indemnisation et Actuariat</span>
+  <a href="pipeline-medaillon.html">Voir le pipeline Databricks qui alimente ce rapport</a>
+</header>
+
+<style>
+.page{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;padding:14px max(2vw,16px);max-width:1440px;margin:0 auto}
+.pane{background:var(--tile);border:1px solid var(--line);border-radius:4px;padding:14px;align-self:start;display:grid;gap:16px}
+.pane h2{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+.seg{display:grid;gap:6px}
+.seg label,.seg .lbl{font-size:12px;font-weight:600;color:var(--mute)}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);cursor:pointer;font-size:13px}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip:focus-visible,select:focus-visible,.trow:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+select{min-height:38px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font-size:16px}
+.reset{min-height:36px;border:0;background:none;color:var(--blue);cursor:pointer;text-align:left;padding:0;font-weight:600}
+@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr)}.pane{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+</style>
+<div class="page">
+  <aside class="pane" aria-label="Segments">
+    <h2>Filtres</h2>
+    <div class="seg"><span class="lbl">Exercice</span><div class="chipset" id="f-year"></div></div>
+    <div class="seg"><span class="lbl">Formule</span><div class="chipset" id="f-form"></div></div>
+    <div class="seg"><label for="f-reg">Région</label><select id="f-reg"></select></div>
+    <div class="seg"><span class="lbl">Type de sinistre</span><div class="chipset" id="f-type"></div></div>
+    <button class="reset" type="button" id="reset">Effacer les filtres</button>
+  </aside>
+
+<style>
+.main{display:grid;gap:14px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{background:var(--tile);border:1px solid var(--line);border-radius:4px;padding:14px}
+.tile h3{margin:0 0 10px;font-size:14px;font-weight:600}
+.card .v{font-size:clamp(22px,2.2vw,30px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .l{font-size:13px;color:var(--mute)}
+.card .d{font-size:12px;margin-top:4px;white-space:nowrap}
+.up{color:#c0392b}.down{color:#1e8449}.flat{color:var(--mute)}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <main class="main">
+    <p class="sample" style="margin:0;font-size:13px;color:var(--mute)">Maquette de rapport Power BI réalisée en page web par Virgile Gasnier. Données d'exemple d'assurance, générées pour la démonstration.</p>
+    <section class="cards" id="cards"></section>
+
+<style>
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.trow{display:grid;grid-template-columns:118px minmax(0,1fr) 64px;align-items:center;gap:8px;width:100%;min-height:36px;padding:2px 0;border:0;background:none;color:var(--ink);cursor:pointer;text-align:left;font-size:13px}
+.trow .b{height:16px;background:var(--blue);border-radius:2px;width:var(--w);transition:width .3s}
+.trow.dim .b{background:#b8d9ff}
+.trow .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+@media(max-width:900px){.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+    <section class="row2">
+      <div class="tile">
+        <h3>Charge des sinistres par mois, N et N-1</h3>
+        <div class="fig"><svg id="line" role="img" aria-label="Charge mensuelle des sinistres"></svg></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Exercice sélectionné</span><span><i style="background:#a7afbf"></i>Exercice précédent</span></div>
+      </div>
+      <div class="tile">
+        <h3>Charge par type de sinistre</h3>
+        <div id="types"></div>
+        <p class="hint">Cliquez sur un type pour filtrer tout le rapport.</p>
+      </div>
+    </section>
+
+<style>
+.row3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}.row3>.tile:last-child{grid-column:1/-1}
+.sp{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;align-items:center;gap:8px;min-height:30px;font-size:13px}
+.sp .track{position:relative;height:14px;background:#f1f3f7;border-radius:2px}
+.sp .b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;width:var(--w);background:var(--c)}
+.sp .t{position:absolute;top:-4px;bottom:-4px;left:var(--t);border-left:2px dashed var(--ink)}
+.sp .n{text-align:right;font-variant-numeric:tabular-nums}
+.donut{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.ring{width:150px;height:150px;border-radius:50%;position:relative;flex:none}
+.ring::after{content:"";position:absolute;inset:28px;border-radius:50%;background:var(--tile)}
+.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;font-size:15px;text-align:center;font-weight:600;line-height:1.2}
+.dl{display:grid;gap:6px;font-size:13px}.dl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+table.mx{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.mx th,.mx td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx th{font-weight:600;color:var(--mute);font-size:12px}
+.mx tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+@media(max-width:640px){.row3{grid-template-columns:minmax(0,1fr)}.sp{grid-template-columns:110px minmax(0,1fr) 48px}.trow{grid-template-columns:100px minmax(0,1fr) 70px}}
+</style>
+    <section class="row3">
+      <div class="tile">
+        <h3>Ratio sinistres / primes par région</h3>
+        <div id="sp"></div>
+        <p class="hint">Trait pointillé : seuil d'alerte à 75&nbsp;%. En orange, les régions au-dessus.</p>
+      </div>
+      <div class="tile">
+        <h3>Nombre de sinistres par formule</h3>
+        <div class="donut"><div class="ring" id="ring"><b id="ringv"></b></div><div class="dl" id="dl"></div></div>
+      </div>
+      <div class="tile">
+        <h3>Charge par région et formule (k€)</h3>
+        <div class="scroll"><table class="mx" id="mx"></table></div>
+      </div>
+    </section>
+
+    <p style="margin:0;font-size:12px;color:var(--mute)">Source : tables gold.fact_sinistres et gold.dim_contrat du pipeline médaillon. Ratio S/P = charge des sinistres / primes acquises. Délai de règlement = jours entre déclaration et paiement.</p>
+  </main>
+</div>
+
+<script>
+{
+const REG=["Île-de-France","Auvergne-Rhône-Alpes","Provence-Alpes-Côte d'Azur","Occitanie","Hauts-de-France","Nouvelle-Aquitaine"];
+const RW=[1.6,1.1,1.0,0.9,0.9,0.9], RN=[1.1,0.97,1.08,0.95,1.02,0.93];
+const FOR=["Tiers","Intermédiaire","Tous risques"], FW=[0.6,0.8,1.0], FC=[0.9,1.0,1.15], FT=[0.69,0.67,0.78];
+const FCOL=["#118dff","#12239e","#e66c37"];
+const TYP=["Collision","Bris de glace","Vol","Incendie","Événement climatique"];
+const TB=[30,40,6,1.5,5], TA=[2400,450,5200,7800,3100], TD=[18,6,45,60,35];
+const COV=[[1,0,0,0,0],[1,1,1,1,0],[1,1,1,1,1]];
+const SEA=[[1.25,1.2,1.05,.95,.9,.85,.8,.75,.9,1,1.15,1.3],[1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1.1,1.2,1,1,1,1],[1,1,1,1,1,1.1,1.3,1.3,1,1,1,1],[.6,.6,.7,.8,1.1,1.6,1.7,1.5,1.4,1.2,.9,.7]];
+const MON=["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."];
+let seed=20251;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rows=[],prim={};
+for(const y of [2024,2025])for(let r=0;r<6;r++)for(let f=0;f<3;f++)for(let t=0;t<5;t++){if(!COV[f][t])continue;for(let m=0;m<12;m++){
+ const lam=TB[t]*RW[r]*FW[f]*SEA[t][m]*(y===2024?0.95:1);const n=Math.round(lam*(0.8+0.4*rnd()));
+ const cost=TA[t]*FC[f]*(0.85+0.3*rnd());const k=y+"|"+r+"|"+f;prim[k]=(prim[k]||0)+lam*TA[t]*FC[f]/(FT[f]*RN[r]);
+ rows.push({y,r,f,t,m,n,ch:n*cost,dl:n*TD[t]*(0.8+0.4*rnd())});}}
+const S={year:2025,form:new Set([0,1,2]),reg:-1,type:new Set([0,1,2,3,4])};
+const keep=(o,y)=>o.y===y&&S.form.has(o.f)&&(S.reg<0||o.r===S.reg)&&S.type.has(o.t);
+const agg=y=>{let n=0,ch=0,dl=0;for(const o of rows)if(keep(o,y)){n+=o.n;ch+=o.ch;dl+=o.dl}let p=0;for(let r=0;r<6;r++)for(const f of S.form)if(S.reg<0||r===S.reg)p+=prim[y+"|"+r+"|"+f]||0;return{n,ch,dl:n?dl/n:0,cm:n?ch/n:0,sp:p?ch/p:0}};
+const nf=(v,d=0)=>new Intl.NumberFormat("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const meur=v=>nf(v/1e6,1)+" M€", eur=v=>nf(v)+" €", pct=v=>nf(v*100,1)+" %";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const chips=(id,items,isOn,onClick)=>{const el=document.getElementById(id);el.innerHTML=items.map((t,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${isOn(i)}">${esc(t)}</button>`).join("");el.onclick=e=>{const b=e.target.closest(".chip");if(b){onClick(+b.dataset.i);render()}}};
+const toggle=(set,i,all)=>{if(set.has(i)&&set.size===1){all.forEach((_,k)=>set.add(k));return}if(set.size===all.length){set.clear();set.add(i);return}set.has(i)?set.delete(i):set.add(i)};
+const sel=document.getElementById("f-reg");sel.innerHTML=`<option value="-1">Toutes les régions</option>`+REG.map((r,i)=>`<option value="${i}">${esc(r)}</option>`).join("");
+sel.onchange=()=>{S.reg=+sel.value;render()};
+document.getElementById("reset").onclick=()=>{S.year=2025;S.form=new Set([0,1,2]);S.reg=-1;S.type=new Set([0,1,2,3,4]);sel.value="-1";render()};
+
+function cards(){
+ const a=agg(S.year),b=S.year===2025?agg(2024):null;
+ const delta=(x,y,lowGood=true,isPct=false)=>{if(!b||!y)return`<div class="d flat">N-1 non disponible</div>`;const d=isPct?(x-y)*100:(x/y-1)*100;const cls=Math.abs(d)<0.5?"flat":(d>0)===lowGood?"up":"down";return`<div class="d ${cls}">${d>0?"+":""}${nf(d,1)}${isPct?" pt":" %"} vs N-1</div>`};
+ const C=[["Sinistres",nf(a.n),delta(a.n,b&&b.n)],["Charge totale",meur(a.ch),delta(a.ch,b&&b.ch)],["Coût moyen",eur(a.cm),delta(a.cm,b&&b.cm)],["Ratio S/P",pct(a.sp),delta(a.sp,b&&b.sp,true,true)],["Délai moyen de règlement",nf(a.dl)+" j",delta(a.dl,b&&b.dl)]];
+ document.getElementById("cards").innerHTML=C.map(([l,v,d])=>`<div class="tile card"><div class="l">${l}</div><div class="v">${v}</div>${d}</div>`).join("");
+}
+const line=document.getElementById("line");
+function drawLine(){
+ const W=line.clientWidth,H=line.clientHeight;if(!W)return;
+ const ser=y=>MON.map((_,m)=>rows.reduce((s,o)=>s+(keep(o,y)&&o.m===m?o.ch:0),0));
+ const cur=ser(S.year),prev=S.year===2025?ser(2024):null;
+ const mx=Math.max(...cur,...(prev||[0]))*1.1||1;const pl=56,pr=12,pt=12,pb=28;
+ const x=i=>pl+i*(W-pl-pr)/11,y=v=>pt+(H-pt-pb)*(1-v/mx);
+ const step=[1e5,2e5,5e5,1e6,2e6,5e6].find(s=>mx/s<=5)||1e7;let g="";
+ for(let v=0;v<=mx;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e9ef"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5d6678">${v>=1e6?nf(v/1e6,1)+" M€":nf(v/1e3)+" k€"}</text>`;
+ const small=W<520;MON.forEach((mn,i)=>{if(!small||i%2===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5d6678">${mn}</text>`});
+ const path=s=>s.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
+ const area=path(cur)+` L${x(11)} ${y(0)} L${x(0)} ${y(0)} Z`;
+ g+=`<path d="${area}" fill="#118dff" fill-opacity=".10"/>`;
+ if(prev)g+=`<path d="${path(prev)}" fill="none" stroke="#a7afbf" stroke-width="2" stroke-dasharray="5 4"/>`;
+ g+=`<path d="${path(cur)}" fill="none" stroke="#118dff" stroke-width="2.5"/>`;
+ g+=cur.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===11?4.5:2.5}" fill="#118dff"><title>${MON[i]} : ${meur(v)}</title></circle>`).join("");
+ line.innerHTML=g;
+}
+const ro=new ResizeObserver(drawLine);ro.observe(line);
+function types(){
+ const v=TYP.map((_,t)=>rows.reduce((s,o)=>s+(o.y===S.year&&S.form.has(o.f)&&(S.reg<0||o.r===S.reg)&&o.t===t?o.ch:0),0));const mx=Math.max(...v)||1;
+ const el=document.getElementById("types");
+ el.innerHTML=TYP.map((t,i)=>`<button class="trow ${S.type.has(i)?"":"dim"}" type="button" data-i="${i}" aria-pressed="${S.type.size<5&&S.type.has(i)}"><span>${esc(t)}</span><span class="b" style="--w:${(v[i]/mx*100).toFixed(1)}%"></span><span class="n">${meur(v[i])}</span></button>`).join("");
+ el.onclick=e=>{const b=e.target.closest(".trow");if(!b)return;const i=+b.dataset.i;if(S.type.size===1&&S.type.has(i))S.type=new Set([0,1,2,3,4]);else S.type=new Set([i]);render()};
+}
+function spReg(){
+ const out=REG.map((r,i)=>{let ch=0,p=0;for(const o of rows)if(o.y===S.year&&o.r===i&&S.form.has(o.f)&&S.type.has(o.t))ch+=o.ch;for(const f of S.form)p+=prim[S.year+"|"+i+"|"+f]||0;return[r,p?ch/p:0,i]}).sort((a,b)=>b[1]-a[1]);
+ const sc=1.2;document.getElementById("sp").innerHTML=out.map(([r,v,i])=>`<div class="sp" style="opacity:${S.reg<0||S.reg===i?1:.35}"><span>${esc(r)}</span><span class="track"><span class="b" style="--w:${Math.min(v/sc*100,100).toFixed(1)}%;--c:${v>0.75?"#e66c37":"#12239e"}"></span><span class="t" style="--t:${(0.75/sc*100).toFixed(1)}%"></span></span><span class="n">${nf(v*100,0)} %</span></div>`).join("");
+}
+function donut(){
+ const v=FOR.map((_,f)=>rows.reduce((s,o)=>s+(keep(o,S.year)&&o.f===f?o.n:0),0));const tot=v.reduce((a,b)=>a+b,0)||1;let acc=0;
+ document.getElementById("ring").style.background=`conic-gradient(${v.map((x,i)=>{const a=acc;acc+=x/tot*360;return`${FCOL[i]} ${a}deg ${acc}deg`}).join(",")})`;
+ document.getElementById("ringv").innerHTML=`<span>${nf(tot)}</span><span style="font-weight:400;font-size:12px;color:#5d6678">sinistres</span>`;
+ document.getElementById("dl").innerHTML=FOR.map((f,i)=>`<div><i style="background:${FCOL[i]}"></i>${esc(f)} : ${nf(v[i])} (${nf(v[i]/tot*100,0)} %)</div>`).join("");
+}
+function matrix(){
+ const fs=[...S.form].sort();const cell=(r,f)=>rows.reduce((s,o)=>s+(o.y===S.year&&o.r===r&&o.f===f&&S.type.has(o.t)?o.ch:0),0);
+ const M=REG.map((_,r)=>fs.map(f=>cell(r,f)));const mx=Math.max(...M.flat())||1;
+ const regs=REG.map((r,i)=>i).filter(i=>S.reg<0||i===S.reg);
+ let h=`<thead><tr><th>Région</th>${fs.map(f=>`<th>${esc(FOR[f])}</th>`).join("")}<th>Total</th></tr></thead><tbody>`;
+ for(const r of regs){const s=M[r].reduce((a,b)=>a+b,0);h+=`<tr><td>${esc(REG[r])}</td>${M[r].map(v=>`<td style="background:rgba(17,141,255,${(v/mx*0.45).toFixed(2)})">${nf(v/1e3)}</td>`).join("")}<td>${nf(s/1e3)}</td></tr>`}
+ const col=fs.map((_,j)=>regs.reduce((a,r)=>a+M[r][j],0));h+=`<tr class="tot"><td>Total</td>${col.map(v=>`<td>${nf(v/1e3)}</td>`).join("")}<td>${nf(col.reduce((a,b)=>a+b,0)/1e3)}</td></tr></tbody>`;
+ document.getElementById("mx").innerHTML=h;
+}
+function render(){
+ chips("f-year",["2025","2024"],i=>S.year===(i?2024:2025),i=>{S.year=i?2024:2025});
+ chips("f-form",FOR,i=>S.form.size<3&&S.form.has(i),i=>toggle(S.form,i,FOR));
+ chips("f-type",TYP,i=>S.type.size<5&&S.type.has(i),i=>toggle(S.type,i,TYP));
+ cards();drawLine();types();spReg();donut();matrix();
+}
+render();
+}
+</script>
+</body>
+</html>
