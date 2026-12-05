@@ -10,10 +10,10 @@
 /* VOICE: rapport BI de pilotage, sobre et dense
    IDEA: un canevas de rapport Power BI, visuels blancs posés sur un fond gris, segments à gauche
    PICTURE: la courbe de la charge mensuelle N contre N-1, avec les cartes KPI au-dessus
-   COLOUR and TYPE: un seul thème clair assumé, bleu de rapport, marine, orange d'alerte ; Inter partout
+   COLOUR and TYPE: un seul thème sombre assumé, fond noir, bleu de rapport, orange d'alerte ; Inter partout
    LAYOUT: barre de titre, volet de segments, grille de visuels, note de source */
-:root{color-scheme:light;--canvas:#eceff3;--tile:#ffffff;--ink:#1d2433;--mute:#5d6678;--line:#dfe3ea;
---blue:#118dff;--navy:#12239e;--orange:#e66c37;--purple:#6b007b;--pink:#e044a7;--teal:#1aab9b;--bar:#252b3b}
+:root{color-scheme:dark;--canvas:#000000;--tile:#141518;--ink:#ececef;--mute:#a4a8b3;--line:#2a2c32;
+--blue:#118dff;--navy:#12239e;--orange:#e66c37;--purple:#6b007b;--pink:#e044a7;--teal:#1aab9b;--bar:#000000}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 button,select{font:inherit}
@@ -24,7 +24,7 @@ button,select{font:inherit}
 <body>
 
 <style>
-.top{background:var(--bar);color:#fff;padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.top{background:var(--bar);border-bottom:1px solid var(--line);color:#fff;padding:12px max(2vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 .top h1{margin:0;font-size:18px;font-weight:600}
 .top span{font-size:13px;color:#b9c1d6}
 .top a{margin-left:auto;color:#9cc9ff;font-size:13px}
@@ -42,11 +42,11 @@ button,select{font:inherit}
 .seg{display:grid;gap:6px}
 .seg label,.seg .lbl{font-size:12px;font-weight:600;color:var(--mute)}
 .chipset{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);cursor:pointer;font-size:13px}
-.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip{min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:3px;background:var(--tile);color:var(--ink);cursor:pointer;font-size:13px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip:focus-visible,select:focus-visible,.trow:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-select{min-height:38px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font-size:16px}
-.reset{min-height:36px;border:0;background:none;color:var(--blue);cursor:pointer;text-align:left;padding:0;font-weight:600}
+select{min-height:38px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:3px;background:var(--tile);color:var(--ink);font-size:16px}
+.reset{min-height:36px;border:0;background:none;color:#6fb6ff;cursor:pointer;text-align:left;padding:0;font-weight:600}
 @media(max-width:900px){.page{grid-template-columns:minmax(0,1fr)}.pane{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 </style>
 <div class="page">
@@ -67,7 +67,7 @@ select{min-height:38px;width:100%;padding:6px 8px;border:1px solid var(--line);b
 .card .v{font-size:clamp(22px,2.2vw,30px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .card .l{font-size:13px;color:var(--mute)}
 .card .d{font-size:12px;margin-top:4px;white-space:nowrap}
-.up{color:#c0392b}.down{color:#1e8449}.flat{color:var(--mute)}
+.up{color:#ff8a7a}.down{color:#5fd39a}.flat{color:var(--mute)}
 @media(max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -82,7 +82,7 @@ select{min-height:38px;width:100%;padding:6px 8px;border:1px solid var(--line);b
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .trow{display:grid;grid-template-columns:118px minmax(0,1fr) 64px;align-items:center;gap:8px;width:100%;min-height:36px;padding:2px 0;border:0;background:none;color:var(--ink);cursor:pointer;text-align:left;font-size:13px}
 .trow .b{height:16px;background:var(--blue);border-radius:2px;width:var(--w);transition:width .3s}
-.trow.dim .b{background:#b8d9ff}
+.trow.dim .b{background:#1f3550}
 .trow .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hint{font-size:12px;color:var(--mute);margin:6px 0 0}
 @media(max-width:900px){.row2{grid-template-columns:minmax(0,1fr)}}
@@ -91,7 +91,7 @@ select{min-height:38px;width:100%;padding:6px 8px;border:1px solid var(--line);b
       <div class="tile">
         <h3>Charge des sinistres par mois, N et N-1</h3>
         <div class="fig"><svg id="line" role="img" aria-label="Charge mensuelle des sinistres"></svg></div>
-        <div class="legend"><span><i style="background:var(--blue)"></i>Exercice sélectionné</span><span><i style="background:#a7afbf"></i>Exercice précédent</span></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>Exercice sélectionné</span><span><i style="background:#8e98b3"></i>Exercice précédent</span></div>
       </div>
       <div class="tile">
         <h3>Charge par type de sinistre</h3>
@@ -103,7 +103,7 @@ select{min-height:38px;width:100%;padding:6px 8px;border:1px solid var(--line);b
 <style>
 .row3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}.row3>.tile:last-child{grid-column:1/-1}
 .sp{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;align-items:center;gap:8px;min-height:30px;font-size:13px}
-.sp .track{position:relative;height:14px;background:#f1f3f7;border-radius:2px}
+.sp .track{position:relative;height:14px;background:#25272d;border-radius:2px}
 .sp .b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;width:var(--w);background:var(--c)}
 .sp .t{position:absolute;top:-4px;bottom:-4px;left:var(--t);border-left:2px dashed var(--ink)}
 .sp .n{text-align:right;font-variant-numeric:tabular-nums}
@@ -144,7 +144,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric
 const REG=["Île-de-France","Auvergne-Rhône-Alpes","Provence-Alpes-Côte d'Azur","Occitanie","Hauts-de-France","Nouvelle-Aquitaine"];
 const RW=[1.6,1.1,1.0,0.9,0.9,0.9], RN=[1.1,0.97,1.08,0.95,1.02,0.93];
 const FOR=["Tiers","Intermédiaire","Tous risques"], FW=[0.6,0.8,1.0], FC=[0.9,1.0,1.15], FT=[0.69,0.67,0.78];
-const FCOL=["#118dff","#12239e","#e66c37"];
+const FCOL=["#118dff","#8c9bff","#e66c37"];
 const TYP=["Collision","Bris de glace","Vol","Incendie","Événement climatique"];
 const TB=[30,40,6,1.5,5], TA=[2400,450,5200,7800,3100], TD=[18,6,45,60,35];
 const COV=[[1,0,0,0,0],[1,1,1,1,0],[1,1,1,1,1]];
@@ -183,12 +183,12 @@ function drawLine(){
  const mx=Math.max(...cur,...(prev||[0]))*1.1||1;const pl=56,pr=12,pt=12,pb=28;
  const x=i=>pl+i*(W-pl-pr)/11,y=v=>pt+(H-pt-pb)*(1-v/mx);
  const step=[1e5,2e5,5e5,1e6,2e6,5e6].find(s=>mx/s<=5)||1e7;let g="";
- for(let v=0;v<=mx;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e9ef"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5d6678">${v>=1e6?nf(v/1e6,1)+" M€":nf(v/1e3)+" k€"}</text>`;
- const small=W<520;MON.forEach((mn,i)=>{if(!small||i%2===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5d6678">${mn}</text>`});
+ for(let v=0;v<=mx;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2c32"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#a4a8b3">${v>=1e6?nf(v/1e6,1)+" M€":nf(v/1e3)+" k€"}</text>`;
+ const small=W<520;MON.forEach((mn,i)=>{if(!small||i%2===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a4a8b3">${mn}</text>`});
  const path=s=>s.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join(" ");
  const area=path(cur)+` L${x(11)} ${y(0)} L${x(0)} ${y(0)} Z`;
- g+=`<path d="${area}" fill="#118dff" fill-opacity=".10"/>`;
- if(prev)g+=`<path d="${path(prev)}" fill="none" stroke="#a7afbf" stroke-width="2" stroke-dasharray="5 4"/>`;
+ g+=`<path d="${area}" fill="#118dff" fill-opacity=".18"/>`;
+ if(prev)g+=`<path d="${path(prev)}" fill="none" stroke="#8e98b3" stroke-width="2" stroke-dasharray="5 4"/>`;
  g+=`<path d="${path(cur)}" fill="none" stroke="#118dff" stroke-width="2.5"/>`;
  g+=cur.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===11?4.5:2.5}" fill="#118dff"><title>${MON[i]} : ${meur(v)}</title></circle>`).join("");
  line.innerHTML=g;
@@ -202,12 +202,12 @@ function types(){
 }
 function spReg(){
  const out=REG.map((r,i)=>{let ch=0,p=0;for(const o of rows)if(o.y===S.year&&o.r===i&&S.form.has(o.f)&&S.type.has(o.t))ch+=o.ch;for(const f of S.form)p+=prim[S.year+"|"+i+"|"+f]||0;return[r,p?ch/p:0,i]}).sort((a,b)=>b[1]-a[1]);
- const sc=1.2;document.getElementById("sp").innerHTML=out.map(([r,v,i])=>`<div class="sp" style="opacity:${S.reg<0||S.reg===i?1:.35}"><span>${esc(r)}</span><span class="track"><span class="b" style="--w:${Math.min(v/sc*100,100).toFixed(1)}%;--c:${v>0.75?"#e66c37":"#12239e"}"></span><span class="t" style="--t:${(0.75/sc*100).toFixed(1)}%"></span></span><span class="n">${nf(v*100,0)} %</span></div>`).join("");
+ const sc=1.2;document.getElementById("sp").innerHTML=out.map(([r,v,i])=>`<div class="sp" style="opacity:${S.reg<0||S.reg===i?1:.35}"><span>${esc(r)}</span><span class="track"><span class="b" style="--w:${Math.min(v/sc*100,100).toFixed(1)}%;--c:${v>0.75?"#e66c37":"#4c6bff"}"></span><span class="t" style="--t:${(0.75/sc*100).toFixed(1)}%"></span></span><span class="n">${nf(v*100,0)} %</span></div>`).join("");
 }
 function donut(){
  const v=FOR.map((_,f)=>rows.reduce((s,o)=>s+(keep(o,S.year)&&o.f===f?o.n:0),0));const tot=v.reduce((a,b)=>a+b,0)||1;let acc=0;
  document.getElementById("ring").style.background=`conic-gradient(${v.map((x,i)=>{const a=acc;acc+=x/tot*360;return`${FCOL[i]} ${a}deg ${acc}deg`}).join(",")})`;
- document.getElementById("ringv").innerHTML=`<span>${nf(tot)}</span><span style="font-weight:400;font-size:12px;color:#5d6678">sinistres</span>`;
+ document.getElementById("ringv").innerHTML=`<span>${nf(tot)}</span><span style="font-weight:400;font-size:12px;color:#a4a8b3">sinistres</span>`;
  document.getElementById("dl").innerHTML=FOR.map((f,i)=>`<div><i style="background:${FCOL[i]}"></i>${esc(f)} : ${nf(v[i])} (${nf(v[i]/tot*100,0)} %)</div>`).join("");
 }
 function matrix(){
@@ -215,7 +215,7 @@ function matrix(){
  const M=REG.map((_,r)=>fs.map(f=>cell(r,f)));const mx=Math.max(...M.flat())||1;
  const regs=REG.map((r,i)=>i).filter(i=>S.reg<0||i===S.reg);
  let h=`<thead><tr><th>Région</th>${fs.map(f=>`<th>${esc(FOR[f])}</th>`).join("")}<th>Total</th></tr></thead><tbody>`;
- for(const r of regs){const s=M[r].reduce((a,b)=>a+b,0);h+=`<tr><td>${esc(REG[r])}</td>${M[r].map(v=>`<td style="background:rgba(17,141,255,${(v/mx*0.45).toFixed(2)})">${nf(v/1e3)}</td>`).join("")}<td>${nf(s/1e3)}</td></tr>`}
+ for(const r of regs){const s=M[r].reduce((a,b)=>a+b,0);h+=`<tr><td>${esc(REG[r])}</td>${M[r].map(v=>`<td style="background:rgba(17,141,255,${(v/mx*0.55).toFixed(2)})">${nf(v/1e3)}</td>`).join("")}<td>${nf(s/1e3)}</td></tr>`}
  const col=fs.map((_,j)=>regs.reduce((a,r)=>a+M[r][j],0));h+=`<tr class="tot"><td>Total</td>${col.map(v=>`<td>${nf(v/1e3)}</td>`).join("")}<td>${nf(col.reduce((a,b)=>a+b,0)/1e3)}</td></tr></tbody>`;
  document.getElementById("mx").innerHTML=h;
 }
