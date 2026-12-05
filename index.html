@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virgile Gasnier Portfolio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#e8ecf8);--mute:light-dark(#4a5470,#9aa5c4);--line:light-dark(#d5dcf3,#26304f);--zone:light-dark(#eef2ff,#121a33);--link:light-dark(#1240e0,#7d99ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#0f1f45;color:#fff;padding:clamp(28px,4vw,48px) max(5vw,16px)}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1}
+header h1{font-size:clamp(30px,4vw,44px)}header p{margin:8px 0 0;color:#c8d3ff;max-width:62ch}
+main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px);display:grid;gap:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+a.card{display:block;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--zone);color:var(--ink);text-decoration:none}
+a.card:hover,a.card:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+a.card h2{font-size:21px;margin-bottom:6px}a.card p{margin:0;color:var(--mute);font-size:15px}
+a.card span{display:inline-block;margin-top:12px;color:var(--link);font-weight:600;font-size:14px}
+h3{font:600 15px Inter,sans-serif;margin:0 0 8px;color:var(--mute)}
+ul{margin:0;padding-left:18px}li{margin-bottom:6px}li a{color:var(--link)}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:20px 16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Virgile Gasnier</h1>
+  <p>Data Engineer Databricks · Spark, PySpark, Azure, dbt, Power BI. Projets de démonstration sur des données d'exemple.</p>
+</header>
+<main>
+  <section class="grid">
+    <a class="card" href="pipeline-medaillon/">
+      <h2>Pipeline médaillon des sinistres auto</h2>
+      <p>Azure Databricks, PySpark, Delta Lake et Auto Loader : ingestion Bronze, qualité et SCD2 en Silver, modèle en étoile en Gold, lineage cliquable.</p>
+      <span>Voir le projet</span>
+    </a>
+    <a class="card" href="rapport-sinistres/">
+      <h2>Rapport Power BI sinistres</h2>
+      <p>Rapport interactif alimenté par la couche Gold : ratio S/P, fréquence, coût moyen, délai de règlement, filtres par formule, région et type.</p>
+      <span>Voir le rapport</span>
+    </a>
+  </section>
+  <section>
+    <h3>Autres dépôts</h3>
+    <ul>
+      <li><a href="https://github.com/Slyzze/Customer-Behavior-DAG">Customer-Behavior-DAG</a> : DAG Airflow d'analyse de l'engagement client, des achats répétés et de la rétention par cohorte</li>
+      <li><a href="https://github.com/Slyzze/dbt-Looker-project">dbt-Looker-project</a> : challenge BI Engineer avec dbt et BigQuery</li>
+    </ul>
+  </section>
+</main>
+<footer>linkedin.com/in/virgilegasnier</footer>
+</body>
+</html>
