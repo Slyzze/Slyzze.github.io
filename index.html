@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Virgile Gasnier Portfolio</title>
+<title>Virgile Gasnier, Analytics Engineer</title>
+<meta name="description" content="Portfolio Analytics Engineering de Virgile Gasnier : dbt, SQL, Python, NLP, BigQuery, Databricks, Power BI.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b1020,#e8ecf8);--mute:light-dark(#4a5470,#9aa5c4);--line:light-dark(#d5dcf3,#26304f);--zone:light-dark(#eef2ff,#121a33);--link:light-dark(#1240e0,#7d99ff)}
@@ -11,7 +12,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:#0f1f45;color:#fff;padding:clamp(28px,4vw,48px) max(5vw,16px)}
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.1}
-header h1{font-size:clamp(30px,4vw,44px)}header p{margin:8px 0 0;color:#c8d3ff;max-width:62ch}
+header h1{font-size:clamp(30px,4vw,44px)}header p{margin:8px 0 0;color:#c8d3ff;max-width:62ch}header .links a{color:#9cc9ff}
 main{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px);display:grid;gap:28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 a.card{display:block;padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--zone);color:var(--ink);text-decoration:none}
@@ -26,10 +27,16 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:20px 16px}
 <body>
 <header>
   <h1>Virgile Gasnier</h1>
-  <p>Data Engineer Databricks · Spark, PySpark, Azure, dbt, Power BI. Projets de démonstration sur des données d'exemple.</p>
+  <p>Analytics Engineer · dbt, SQL, Python, BigQuery, Databricks, Power BI et Looker. Je transforme des données brutes en modèles testés, documentés et prêts pour la décision. Projets de démonstration sur des données d'exemple.</p>
+  <p class="links"><a href="https://github.com/Slyzze">GitHub</a> · <a href="https://linkedin.com/in/virgilegasnier">LinkedIn</a></p>
 </header>
 <main>
   <section class="grid">
+    <a class="card" href="voix-du-client.html">
+      <h2>Voix du Client : NPS et NLP</h2>
+      <p>6 000 verbatims d'assurés scorés en sentiment par phrase, rattachés à une taxonomie métier et modélisés avec dbt : leviers du NPS, alertes par agence, tests, contrats, semantic layer, CI.</p>
+      <span>Voir le tableau de bord</span>
+    </a>
     <a class="card" href="pipeline-medaillon.html">
       <h2>Pipeline médaillon des sinistres auto</h2>
       <p>Azure Databricks, PySpark, Delta Lake et Auto Loader : ingestion Bronze, qualité et SCD2 en Silver, modèle en étoile en Gold, lineage cliquable.</p>
@@ -44,8 +51,10 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:20px 16px}
   <section>
     <h3>Autres dépôts</h3>
     <ul>
-      <li><a href="https://github.com/Slyzze/Customer-Behavior-DAG">Customer-Behavior-DAG</a> : DAG Airflow d'analyse de l'engagement client, des achats répétés et de la rétention par cohorte</li>
-      <li><a href="https://github.com/Slyzze/dbt-Looker-project">dbt-Looker-project</a> : challenge BI Engineer avec dbt et BigQuery</li>
+      <li><a href="https://github.com/Slyzze/voix-du-client-nlp">voix-du-client-nlp</a> : code du projet Voix du Client (Python, dbt, DuckDB, GitHub Actions)</li>
+      <li><a href="https://github.com/Slyzze/dbt-Looker-project">dbt-Looker-project</a> : modélisation dbt sur BigQuery, segmentation client sur 12 mois glissants, couche sémantique LookML</li>
+      <li><a href="https://github.com/Slyzze/Customer-Behavior-DAG">Customer-Behavior-DAG</a> : DAG Airflow idempotent, métriques RFM et rétention par cohorte</li>
+      <li><a href="https://github.com/Slyzze/Dbt-cli-agent-test">Dbt-cli-agent-test</a> : agent IA qui génère un projet dbt et LookML à partir d'exigences métier</li>
     </ul>
   </section>
 </main>
